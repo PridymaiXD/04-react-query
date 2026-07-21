@@ -1,48 +1,40 @@
-import toast from 'react-hot-toast';
-import styles from './SearchBar.module.css';
+import { Formik, Form, Field } from 'formik';
+import css from './SearchBar.module.css';
 
 interface SearchBarProps {
   onSubmit: (query: string) => void;
 }
 
+interface FormValues {
+  query: string;
+}
+
 const SearchBar = ({ onSubmit }: SearchBarProps) => {
-  const handleFormAction = (formData: FormData) => {
-    const queryValue = formData.get('query') as string;
-    const trimmedQuery = queryValue.trim();
+  const initialValues: FormValues = { query: '' };
 
-    if (!trimmedQuery) {
-      toast.error('Please enter your search query.');
-      return;
-    }
-
+  const handleSubmit = (values: FormValues) => {
+    const trimmedQuery = values.query.trim();
+    if (!trimmedQuery) return;
     onSubmit(trimmedQuery);
   };
 
   return (
-    <header className={styles.header}>
-      <div className={styles.container}>
-        <a
-          className={styles.link}
-          href="https://www.themoviedb.org/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Powered by TMDB
-        </a>
-        <form action={handleFormAction} className={styles.form}>
-          <input
-            className={styles.input}
-            type="text"
+    <header className={css.header}>
+      <Formik initialValues={initialValues} onSubmit={handleSubmit}>
+        <Form className={css.form}>
+          <Field
             name="query"
+            type="text"
             autoComplete="off"
-            placeholder="Search movies..."
             autoFocus
+            placeholder="Search movies..."
+            className={css.input}
           />
-          <button className={styles.button} type="submit">
+          <button type="submit" className={css.button}>
             Search
           </button>
-        </form>
-      </div>
+        </Form>
+      </Formik>
     </header>
   );
 };

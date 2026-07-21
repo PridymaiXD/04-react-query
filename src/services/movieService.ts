@@ -1,35 +1,23 @@
 import axios from 'axios';
-import { type Movie } from '../types/movie';
+import { type MovieResponse } from '../types/movie';
 
+const TMDB_TOKEN = import.meta.env.VITE_TMDB_TOKEN;
 
-interface TMDBResponse {
-  results: Movie[];
-  page: number;
-  total_pages: number;
-  total_results: number;
-}
+const movieApi = axios.create({
+  baseURL: 'https://api.themoviedb.org/3',
+  headers: {
+    Authorization: `Bearer ${TMDB_TOKEN}`,
+  },
+});
 
-const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
-
-export const fetchMovies = async (query: string): Promise<Movie[]> => {
-  const token = import.meta.env.VITE_TMDB_TOKEN;
-
-  if (!token) {
-    throw new Error('TMDB access token is missing. Please check your .env file.');
-  }
-
-  const response = await axios.get<TMDBResponse>(`${TMDB_BASE_URL}/search/movie`, {
+export const fetchMovies = async (query: string, page: number = 1): Promise<MovieResponse> => {
+  const response = await movieApi.get<MovieResponse>('/search/movie', {
     params: {
       query,
+      page,
       include_adult: false,
       language: 'en-US',
-      page: 1,
-    },
-    headers: {
-      Authorization: `Bearer ${token}`,
-      accept: 'application/json',
     },
   });
-
-  return response.data.results;
+  return response.data;
 };
