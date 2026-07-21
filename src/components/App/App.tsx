@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import toast, { Toaster } from 'react-hot-toast';
 import ReactPaginateModule from 'react-paginate';
 import type { ReactPaginateProps } from 'react-paginate';
 import type { ComponentType } from 'react';
@@ -24,12 +25,21 @@ const App = () => {
   const [page, setPage] = useState<number>(1);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, isSuccess } = useQuery({
     queryKey: ['movies', query, page],
     queryFn: () => fetchMovies(query, page),
     enabled: Boolean(query),
     placeholderData: (previousData) => previousData,
   });
+
+  const movies = data?.results ?? [];
+  const totalPages = data?.total_pages ?? 0;
+
+  useEffect(() => {
+    if (isSuccess && movies.length === 0 && query) {
+      toast.error('No movies found for your search query.');
+    }
+  }, [isSuccess, movies, query]);
 
   const handleSearch = (newQuery: string) => {
     if (newQuery === query) return;
@@ -37,11 +47,9 @@ const App = () => {
     setPage(1);
   };
 
-  const movies = data?.results ?? [];
-  const totalPages = data?.total_pages ?? 0;
-
   return (
     <div className={css.container}>
+      <Toaster position="top-right" />
       <SearchBar onSubmit={handleSearch} />
 
       {isLoading && <Loader />}

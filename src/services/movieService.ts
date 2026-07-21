@@ -1,5 +1,12 @@
 import axios from 'axios';
-import { type MovieResponse } from '../types/movie';
+import { type Movie } from '../types/movie';
+
+export interface MovieResponse {
+  results: Movie[];
+  total_pages: number;
+  page: number;
+  total_results: number;
+}
 
 const TMDB_TOKEN = import.meta.env.VITE_TMDB_TOKEN;
 
